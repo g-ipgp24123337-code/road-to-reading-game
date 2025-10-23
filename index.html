@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>طريقُ القراءةِ — لعبة تفاعلية ملونة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: linear-gradient(180deg,#fffef6,#f7fbff);
+      --card:#ffffff;
+      --muted:#556;
+      --shadow: 0 10px 30px rgba(10,10,30,0.08);
+      --color1: #ffb3c1;
+      --color2: #ffd28a;
+      --color3: #b8f2e6;
+      --color4: #9ad0ff;
+      --color5: #d9b3ff;
+      --accent:#0b6efd;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:"Noto Naskh Arabic","Cairo", "Arial", sans-serif;background:var(--bg);color:#123;}
+    .wrap{max-width:1100px;margin:20px auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    h1{margin:0;font-size:1.6rem;color:var(--accent)}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+    .card{background:var(--card);border-radius:14px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+    .start{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .start-left{max-width:68%}
+    .btn{background:var(--accent);color:#fff;border:0;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(11,110,253,0.12)}
+    .secondary{background:#fff;border:2px solid var(--accent);color:var(--accent);padding:8px 12px;border-radius:12px;cursor:pointer;font-weight:700}
+    .map{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;align-items:stretch}
+    .tile{border-radius:12px;padding:14px;min-height:140px;position:relative;color:#123;box-shadow:0 8px 18px rgba(10,10,30,0.04);cursor:pointer;transition:transform .16s,box-shadow .16s}
+    .tile:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(10,10,30,0.09)}
+    .t1{background:linear-gradient(135deg,var(--color1),#ffd6e3)}
+    .t2{background:linear-gradient(135deg,var(--color2),#ffeec9)}
+    .t3{background:linear-gradient(135deg,var(--color3),#eafff7)}
+    .t4{background:linear-gradient(135deg,var(--color4),#e6f4ff)}
+    .t5{background:linear-gradient(135deg,var(--color5),#f0e6ff)}
+    .t6{background:linear-gradient(135deg,#c8ffd6,#fff8d6)}
+    .tile h3{margin:0 0 8px;font-size:1.08rem}
+    .icon{width:58px;height:58px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+    .note{color:rgba(0,0,0,0.55);margin-top:8px}
+    .small{font-size:0.95rem;color:var(--muted)}
+    .footer{margin-top:14px;text-align:center;color:var(--muted);font-size:0.95rem}
+    .progress{margin-top:12px;display:flex;gap:8px;align-items:center}
+    .dot{width:12px;height:12px;border-radius:50%;background:#eee;border:2px solid rgba(0,0,0,0.03)}
+    .dot.active{background:var(--accent);box-shadow:0 6px 18px rgba(11,110,253,0.12)}
+    /* popup */
+    .popup{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);padding:18px;z-index:9999}
+    .panel{background:#fff;border-radius:12px;padding:18px;max-width:760px;width:100%;box-shadow:var(--shadow);direction:rtl}
+    .panel h2{margin:0 0 8px;color:var(--accent)}
+    .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .choice{background:var(--accent);color:#fff;padding:8px 10px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .close{background:#eee;border-radius:8px;padding:6px 10px;border:0;cursor:pointer}
+    .quote{font-style:italic;color:#222;margin-top:8px;padding:10px;border-left:4px solid rgba(0,0,0,0.06);background:#fff7}
+    @media(max-width:900px){.map{grid-template-columns:repeat(2,1fr)}.start-left{max-width:100%}}
+    @media(max-width:560px){.map{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>طريقُ القراءةِ</h1>
+        <p class="lead">لعبةٌ قصيرةٌ وممتعةٌ تساعدك على الاقتراب من عادة القراءة — تفقّد المحطات واضغط لتجمع نصائح ونقاط!</p>
+      </div>
+      <div>
+        <button id="startBtn" class="btn">ابدأ الرحلة</button>
+      </div>
+    </header>
+
+    <section class="card" id="introCard">
+      <div class="start">
+        <div class="start-left">
+          <h2 style="margin:0">مرحبًا بك في طريق القراءة</h2>
+          <p class="small">اضغط على "ابدأ الرحلة" ثم انقر على أي محطة على الخريطة. كل محطة تحتوي على نصيحة أو سؤال سريع أو اقتباس محفّز. هذه اللعبة مناسبة لجميع الأعمار.</p>
+          <div class="progress" aria-hidden="true">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+        <div style="min-width:220px;text-align:center">
+          <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3&s=0fe0b2a4a1b7b0b6f3c8f3e8f7e3d2f5" alt="books" style="max-width:100%;border-radius:10px;box-shadow:0 8px 20px rgba(10,10,30,0.06)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="mapCard" style="display:none">
+      <h2 style="margin-top:0">خارطة الطريق — اختر محطتك</h2>
+      <div class="map">
+        <div class="tile t1" data-id="start">
+          <h3>محطة البداية 🚀</h3>
+          <div class="icon" style="background:#fff;color:#ff6b81">بدا</div>
+          <p class="note">خطوة بسيطة للانطلاق: هدف صغير كل يوم.</p>
+        </div>
+
+        <div class="tile t2" data-id="importance">
+          <h3>أهمية القراءة 📘</h3>
+          <div class="icon" style="background:#fff;color:#ff9f43">عِلم</div>
+          <p class="note">لماذا القراءة مهمة؟ اكتشف فائدة صغيرة كل محطة.</p>
+        </div>
+
+        <div class="tile t3" data-id="habits">
+          <h3>عادات القراءة الجيدة 🌟</h3>
+          <div class="icon" style="background:#fff;color:#2ec4b6">عادات</div>
+          <p class="note">نصائح عملية لبناء عادة يومية.</p>
+        </div>
+
+        <div class="tile t4" data-id="challenges">
+          <h3>التحديات والحلول ⚖️</h3>
+          <div class="icon" style="background:#fff;color:#2b8cff">حلول</div>
+          <p class="note">كيف نتجاوز المشتتات والمشاكل؟</p>
+        </div>
+
+        <div class="tile t5" data-id="quotes">
+          <h3>كلمات الحكماء 💬</h3>
+          <div class="icon" style="background:#fff;color:#b583ff">حكم</div>
+          <p class="note">اقتباسات قصيرة تلهمك لقراءة المزيد.</p>
+        </div>
+
+        <div class="tile t6" data-id="finish">
+          <h3>النهاية 🎉</h3>
+          <div class="icon" style="background:#fff;color:#36c57a">انتهى</div>
+          <p class="note">خاتمة قصيرة ودعوة لمواصلة العادة.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <div class="small">احصل على النقاط بجمع الخيارات الجيدة — كل اختيار إيجابي يعطيك نقاطًا!</div>
+        <div>
+          <button id="resetBtn" class="secondary">إعادة الرحلة</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="popup" id="popup" role="dialog" aria-modal="true">
+      <div class="panel" id="panel">
+        <h2 id="pTitle">عنوان</h2>
+        <div id="pBody" style="margin-top:8px"></div>
+        <div id="pExtra" style="margin-top:8px"></div>
+        <div class="choices" id="pChoices"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button id="closeBtn" class="close">حسناً</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="card footer">
+      <div id="finalMsg" style="display:none">
+        <h3>أحسنت! لقد قطعتَ جزءًا من طريق القراءة.</h3>
+        <p class="small">استمرَّ في القراءة يوميًا ولو لدقائق. كل صفحة تقرأها تقربك من معرفة أكبر.</p>
+      </div>
+      <div id="invite" style="margin-top:8px">
+        <small>يمكنك تضمين هذه اللعبة في Google Sites عبر رفع الملف أو استخدام iframe.</small>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Data for stations (Arabic simple)
+    const stations = {
+      start: {
+        title: 'محطة البداية',
+        body: 'مرحبا! ابدأ بهدف صغير: اقرأ صفحةً واحدةً يومياً لمدة أسبوع. هل ستقبل التحدي؟',
+        extra: '',
+        choices: [
+          {txt: 'أقبل التحدي! سأقرأ صفحة يومياً', score: 2},
+          {txt: 'سأقرأ ثلاث صفحات عندما أملك الوقت', score: 1},
+          {txt: 'لا أظن أنني سألتزم الآن', score: 0}
+        ]
+      },
+      importance: {
+        title: 'أهمية القراءة',
+        body: 'القراءة توسّع التفكير، وتُنمّي المفردات، وتُعين على الفهم الأفضل للدنيا من حولنا.',
+        extra: '<div class="quote">«العلم نورٌ، والقراءة هي مصباحه»</div>',
+        choices: [
+          {txt: 'سأخصص وقتاً كل يوم للقراءة', score: 2},
+          {txt: 'أستفيد أحياناً من المقالات فقط', score: 1}
+        ]
+      },
+      habits: {
+        title: 'عادات القراءة الجيدة',
+        body: 'ابدأ بروتين صغير: وقت، مكان، وهدف. سجّل ما قرأتَ واختار كتباً تحبها.',
+        extra: '<ul><li>حدد وقتًا يوميًا قصيرًا.</li><li>ابتعد عن الهاتف وقت القراءة.</li><li>شارك ما تعلمت مع صديق.</li></ul>',
+        choices: [
+          {txt: 'سأحدد وقتًا ثابتًا كل يوم', score: 2},
+          {txt: 'سأحاول تقليل الهاتف أثناء القراءة', score: 1},
+          {txt: 'لا أعتقد أني سأغير روتيني', score: 0}
+        ]
+      },
+      challenges: {
+        title: 'التحديات والحلول',
+        body: 'الهواتف، الضيق الزمني، والبيئة غير المشجعة أسباب شائعة. الحل: جرب قراءة قصيرة ومنتظمة واصنع زاوية قراءة بسيطة.',
+        extra: '',
+        choices: [
+          {txt: 'سأجرب قراءة 10 دقائق في اليوم', score: 2},
+          {txt: 'سأحاول الاستفادة من وقت الانتظار', score: 1},
+          {txt: 'لا يوجد حل سهل بالنسبة لي', score: 0}
+        ]
+      },
+      quotes: {
+        title: 'كلمات الحكماء',
+        body: 'هنا بعض الأقوال التي تحفز على القراءة:',
+        extra: '<ul><li>«إدمان النظر في الكتب» — الإمام البخاري</li><li>«الكتاب جليس لا يمل» — الجاحظ</li><li>«القراءة حياة للعقل» — قول مأثور</li></ul>',
+        choices: [
+          {txt: 'سأحفظ اقتباساً واحداً كل أسبوع', score: 2},
+          {txt: 'سأقرأ الاقتباسات فقط أحياناً', score: 1}
+        ]
+      },
+      finish: {
+        title: 'بوابة العلم',
+        body: 'تهانينا! لقد وصلت إلى بوابة العلم. تذكّر أن القراءة رحلة مستمرة. هل تريد رسالة تحفيزية يومية؟',
+        extra: '',
+        choices: [
+          {txt: 'نعم، أريد رسالة قصيرة يومية', score: 3},
+          {txt: 'سأبدأ بمزامنة عادة بسيطة', score: 2},
+          {txt: 'ربما لاحقاً', score: 0}
+        ]
+      }
+    };
+
+    // UI elements
+    const startBtn = document.getElementById('startBtn');
+    const mapCard = document.getElementById('mapCard');
+    const introCard = document.getElementById('introCard');
+    const tiles = document.querySelectorAll('.tile');
+    const popup = document.getElementById('popup');
+    const pTitle = document.getElementById('pTitle');
+    const pBody = document.getElementById('pBody');
+    const pExtra = document.getElementById('pExtra');
+    const pChoices = document.getElementById('pChoices');
+    const closeBtn = document.getElementById('closeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const finalMsg = document.getElementById('finalMsg');
+    const invite = document.getElementById('invite');
+
+    let totalScore = 0;
+    let visited = new Set();
+
+    function openStation(id){
+      const data = stations[id];
+      pTitle.textContent = data.title;
+      pBody.innerHTML = data.body;
+      pExtra.innerHTML = data.extra || '';
+      pChoices.innerHTML = '';
+      data.choices.forEach((c, idx) => {
+        const b = document.createElement('button');
+        b.className = 'choice';
+        b.textContent = c.txt;
+        b.addEventListener('click', () => {
+          totalScore += c.score;
+          visited.add(id);
+          updateProgress();
+          showToast(`نقاط +${c.score}`);
+          closePopup();
+          if(id === 'finish'){
+            showFinal();
+          }
+        });
+        pChoices.appendChild(b);
+      });
+      popup.style.display = 'flex';
+      document.getElementById('panel').scrollIntoView({behavior:'smooth'});
+    }
+
+    function closePopup(){
+      popup.style.display = 'none';
+    }
+
+    function updateProgress(){
+      // update dots based on visited count
+      const dots = document.querySelectorAll('.dot');
+      const keys = Object.keys(stations);
+      keys.forEach((k, i) => {
+        const d = dots[i];
+        if(visited.has(k)) d.classList.add('active');
+        else d.classList.remove('active');
+      });
+    }
+
+    function showToast(text){
+      const t = document.createElement('div');
+      t.style.position='fixed';
+      t.style.left='18px';
+      t.style.bottom='18px';
+      t.style.background='linear-gradient(90deg,#12c2e9,#c471ed)';
+      t.style.color='#fff';
+      t.style.padding='10px 14px';
+      t.style.borderRadius='10px';
+      t.style.boxShadow='0 8px 20px rgba(0,0,0,0.12)';
+      t.textContent = text;
+      document.body.appendChild(t);
+      setTimeout(()=> t.remove(),1800);
+    }
+
+    function showFinal(){
+      finalMsg.style.display = 'block';
+      invite.style.display = 'none';
+      // show summary popup
+      setTimeout(()=> {
+        alert('مبروك! لقد انتهت الرحلة. نقاطك: ' + totalScore + '\nاستمر في القراءة!');
+      }, 300);
+    }
+
+    // events
+    startBtn.addEventListener('click', () => {
+      introCard.style.display = 'none';
+      mapCard.style.display = 'block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    tiles.forEach(tile => {
+      tile.addEventListener('click', () => {
+        const id = tile.getAttribute('data-id');
+        openStation(id);
+      });
+    });
+
+    closeBtn.addEventListener('click', closePopup);
+    popup.addEventListener('click', (e)=> { if(e.target === popup) closePopup(); });
+    resetBtn.addEventListener('click', () => {
+      totalScore = 0;
+      visited.clear();
+      updateProgress();
+      finalMsg.style.display = 'none';
+      invite.style.display = 'block';
+      introCard.style.display = 'block';
+      mapCard.style.display = 'none';
+      window.scrollTo({top:0,behavior:'smooth'});
+      showToast('تم إعادة الرحلة');
+    });
+
+  </script>
+</body>
+</html>
